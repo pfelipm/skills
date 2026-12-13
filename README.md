@@ -1,38 +1,45 @@
-# 🛠️ Gemini CLI Skills
+# Agent Skills (`pfelipm/skills`)
 
-Este repositorio contiene una colección de skills (habilidades) especializadas para potenciar las capacidades de **Gemini CLI**.
+Colección abierta de **Agent Skills** reutilizables (estándar `skills/<nombre>/SKILL.md` + scripts de auditoría) para agentes de desarrollo como **Antigravity**, **Claude Code**, **Codex** o **Cursor**.
 
-## 🧰 Skills disponibles
+## Skills disponibles
 
-### 🚀 [gas-web-expert](./gas-web-expert)
-Consultor senior para la creación de aplicaciones web multiusuario en Google Workspace, optimizadas para desarrollo local con `clasp` e integración con Google Sheets.
+| Skill | Descripción | Scripts incluidos |
+| :--- | :--- | :--- |
+| [`local-first-pwa-spa`](./skills/local-first-pwa-spa) | Estándar de seguridad, dependencias CDN+SRI, Tailwind compilado, Service Worker offline atómico, UX dual de actualización PWA, detección binaria por *magic bytes*, verificación pre-lanzamiento e higiene de publicación en GitHub Pages para SPAs/PWAs 100 % cliente. | [`scripts/audit_spa.mjs`](./skills/local-first-pwa-spa/scripts/audit_spa.mjs) (auditor estático en Node.js puro, cero dependencias) |
 
-#### Instalación directa
-```bash
-gemini skills install https://github.com/pfelipm/skills --path gas-web-expert
+## Cómo instalar una skill
+
+### Opción 1: Pídeselo directamente a tu agente (recomendada)
+
+```text
+Revisa la skill local-first-pwa-spa en https://github.com/pfelipm/skills
+(incluyendo SKILL.md y scripts/audit_spa.mjs). Si todo es correcto, instálala
+en mi configuración global de skills y úsala para auditar este proyecto.
 ```
+
+### Opción 2: Instalación por línea de comandos (`npx skills`)
+
+```bash
+npx skills add pfelipm/skills --skill local-first-pwa-spa
+```
+
+### Opción 3: Instalación manual
+
+Copia la carpeta `skills/local-first-pwa-spa/` en el directorio de skills de tu herramienta (por ejemplo `~/.gemini/config/skills/` en Antigravity para uso global, o `.agents/skills/` dentro de un proyecto concreto).
+
+Una vez instalada, puedes lanzar el auditor estático en cualquier momento sobre la raíz de tu SPA/PWA:
+
+```bash
+node ~/.gemini/config/skills/local-first-pwa-spa/scripts/audit_spa.mjs
+```
+
+> [!NOTE]
+> **Buena práctica de seguridad:** antes de instalar cualquier skill de terceros —especialmente si incluye scripts ejecutables como `audit_spa.mjs`—, inspecciona su contenido o pide a tu agente que lo audite primero.
+
+## Licencia
+
+Distribuido bajo licencia **MIT**. Consulta el archivo [LICENSE](./LICENSE) para más detalles.
 
 ---
-
-## 📥 Cómo instalar una skill
-
-Puedes instalar las skills de este repositorio usando la URL del repositorio y el flag `--path` para indicar la carpeta de la skill:
-
-```bash
-gemini skills install https://github.com/pfelipm/skills --path NOMBRE_DE_LA_SKILL
-```
-
-Si prefieres descargar el archivo binario `.skill` manualmente desde la carpeta `skills/`, puedes instalarlo localmente:
-
-```bash
-gemini skills install ./ruta/al/archivo/nombre-de-la-skill.skill
-```
-
-## 🏗️ Cómo contribuir
-Si quieres añadir una nueva skill a este monorepo:
-1. Crea una nueva carpeta con el nombre de tu skill.
-2. Asegúrate de incluir un archivo `SKILL.md` con la definición de la habilidad.
-3. Sigue la estructura de carpetas: `assets/`, `references/` y `scripts/`.
-
----
-Creado por [pfelipm](https://github.com/pfelipm)
+Mantenido por **[Pablo Felip](https://www.linkedin.com/in/pfelipm/)**.
