@@ -1,3 +1,5 @@
+![Agent Skills — pfelipm/skills](./assets/banner.webp)
+
 # Agent Skills (`pfelipm/skills`)
 
 Colección abierta de **Agent Skills** reutilizables (estándar `skills/<nombre>/SKILL.md` + scripts auxiliares) para agentes de desarrollo como **Antigravity**, **Claude Code**, **Codex** o **Cursor**.
