@@ -21,7 +21,11 @@ later be handed off cleanly to `archive-web-article` once the post is published.
 
 - **Google Workspace CLIs:** `gdrive` and `gdocs` plugins signed in.
 - **Local tools:** Python 3 with **Pillow** (`PIL`) for WebP conversion, and **`rsvg-convert`** (librsvg) for SVG → PNG rendering.
-- **Optional:** Notion MCP server (only needed for Step 5).
+- **Optional:**
+  - **Image generation** (e.g., `image-generator` subagent or equivalent) for the 16:9 text-free editorial cover illustration (Step 3).
+  - **Browser automation** (e.g., `browser` subagent, Playwright, or Chrome DevTools MCP) for real web screenshots and comparisons (Step 3).
+  - **`curl`** if fetching a previously published post in a multi-part series (Step 1).
+  - **Notion MCP server** (only needed for Step 5).
 
 ## Inputs & Local Workspace Anchors
 

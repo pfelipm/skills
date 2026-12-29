@@ -12,6 +12,12 @@ description: >-
 
 Apply these security, offline-PWA, file-handling, verification, and release standards whenever creating, auditing, upgrading, or publishing a static client-side SPA/PWA (such as PDF/image utilities hosted on GitHub Pages).
 
+## Prerequisites
+
+- **Node.js (v18+ with ESM support):** required to run the zero-dependency static auditor (`scripts/audit_spa.mjs`, including `node --check`) and `npx tailwindcss@...` for static CSS compilation.
+- **Local CLI tools:** **`curl`** and **`openssl`** (for fetching pinned CDN bundles and computing verified `sha384` SRI hashes) and **Python 3** (or any local static HTTP server such as `python3 -m http.server`) for pre-release verification.
+- **Optional:** browser automation (e.g., `browser` subagent, `browse` MCP, Chrome DevTools MCP, or Playwright) for live end-to-end verification and Service Worker / PWA checks.
+
 ## 1. Supply-Chain Security & Dependency Hygiene
 
 1. **No Legacy UMD Versions by Inertia (Check CVEs First)**:
