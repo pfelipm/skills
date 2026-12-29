@@ -259,16 +259,43 @@ if (fs.existsSync(manifestPath)) {
         if (missingFields.length > 0) {
             warn(`manifest.json missing recommended field(s): ${missingFields.join(', ')}`);
         }
-        const missingIcons = (manifest.icons || [])
+        const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+        const missingIcons = icons
             .map((ic) => ic.src)
             .filter((src) => src && !/^https?:\/\//i.test(src) && !fs.existsSync(path.join(targetDir, src)));
         if (missingIcons.length === 0) {
-            ok(`manifest.json valid (${(manifest.icons || []).length} icon(s) verified on disk)`);
+            ok(`manifest.json valid (${icons.length} icon(s) verified on disk)`);
         } else {
             fail(`manifest.json references missing icon file(s): ${missingIcons.join(', ')}`);
         }
+
+        if (icons.length > 0) {
+            const isSvgIcon = (ic) => ic && (String(ic.type || '').toLowerCase() === 'image/svg+xml' || /\.svg(?:[?#]|$)/i.test(String(ic.src || '')));
+            const isPngIcon = (ic) => ic && (String(ic.type || '').toLowerCase() === 'image/png' || /\.png(?:[?#]|$)/i.test(String(ic.src || '')));
+            const firstSvgIdx = icons.findIndex(isSvgIcon);
+            const lastPngIdx = icons.reduce((last, ic, idx) => (isPngIcon(ic) ? idx : last), -1);
+            if (firstSvgIdx !== -1 && lastPngIdx !== -1 && firstSvgIdx < lastPngIdx) {
+                fail('manifest.json lists an SVG icon before PNG icons — place 192x192/512x512 PNG icons first and SVG (sizes: "any") last to avoid blank Chromium omnibox PWA icons');
+            } else {
+                ok('manifest.json icon ordering OK (PNG icons precede any SVG entry)');
+            }
+
+            const hasMaskable = icons.some((ic) => /\bmaskable\b/i.test(String(ic.purpose || '')));
+            const hasMaskable192 = icons.some((ic) => /\bmaskable\b/i.test(String(ic.purpose || '')) && /\b192x192\b/i.test(String(ic.sizes || '')));
+            if (hasMaskable && !hasMaskable192) {
+                warn('manifest.json defines maskable icon(s) without a 192x192 maskable entry — add a 192x192 maskable PNG for consistent small-surface icon rendering');
+            }
+        }
     } catch (err) {
         fail(`Invalid JSON in manifest.json: ${err.message}`);
+    }
+}
+
+if (fs.existsSync(path.join(targetDir, 'icons', 'icon.svg'))) {
+    const usesInlineSvgFavicon = /<link\b[^>]*\brel\s*=\s*(["'])[^"']*\bicon\b[^"']*\1[^>]*\bhref\s*=\s*(["'])data:image\/svg\+xml/i.test(strippedHtml)
+        || /<link\b[^>]*\bhref\s*=\s*(["'])data:image\/svg\+xml[^>]*\brel\s*=\s*(["'])[^"']*\bicon\b/i.test(strippedHtml);
+    if (usesInlineSvgFavicon) {
+        warn('index.html uses an inline data:image/svg+xml favicon while icons/icon.svg exists — link ./icons/icon.svg instead');
     }
 }
 

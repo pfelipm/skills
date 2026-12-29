@@ -61,6 +61,11 @@ Apply these security, offline-PWA, file-handling, verification, and release stan
      1. **Transient toast** (`#pwa-toast-region` + `aria-live` announcer) suppressed while the About `<dialog>` is open (`pendingSwToast` flushed on `close`) so it never renders behind top-layer modals.
      2. **Persistent indicators**: an emerald dot on the Info `(i)` button + an emerald **«Actualizar versión»** pill inside `<dialog id="about-modal" closedby="any">` next to the version badge (`vX.Y.Z · DD/MM/YYYY`), marking itself busy (`aria-disabled="true"`) while posting `{ type: 'SKIP_WAITING' }`.
 
+3. **Chromium-Safe PWA Manifest Icons & Local Favicon**:
+   - In `manifest.json`, always declare raster PNG icons **first** (`192x192` and `512x512`, covering both `any` and `maskable`—prefer dedicated `192x192` and `512x512` maskable PNGs) and place any SVG entry (`"sizes": "any"`) **last** in `icons[]`, precaching every icon in `APP_SHELL` of `sw.js`.
+   - **Why:** listing an SVG with `"sizes": "any"` (`square_size_px: 0`) before the PNG entries can cause Chromium's desktop *Open in app* omnibox chip (`IntentChipButton`) to render an empty background circle even when `chrome://apps` and `chrome://app-icon/<id>/16` display properly.
+   - Link `./manifest.json` and a real local favicon (`<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">` plus `<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">`) instead of an inline `data:image/svg+xml,...` favicon.
+
 ---
 
 ## 3. Defensive Client-Side File Handling
@@ -89,7 +94,7 @@ Before committing or pushing any release:
      ```bash
      node ~/.gemini/config/skills/local-first-pwa-spa/scripts/audit_spa.mjs [target-dir]
      ```
-   - Confirms: zero duplicate HTML `id`s, zero dangling literal `getElementById()` calls, valid JS syntax (`node --check` on every inline `<script>` block and `sw.js`), zero `cdn.tailwindcss.com`, `integrity` + `crossorigin` on every external script/modulepreload, zero external `<img>` hotlinks (and all local `<img>` files present on disk and precached in `sw.js`), no vulnerable `pdf.js 3.x` / missing `isEvalSupported: false`, no `no-cors` precaching in `sw.js`, `updateViaCache: 'none'`, version parity between `index.html` and `sw.js`, valid `manifest.json` icons, and `LICENSE` vs `README.md` parity.
+   - Confirms: zero duplicate HTML `id`s, zero dangling literal `getElementById()` calls, valid JS syntax (`node --check` on every inline `<script>` block and `sw.js`), zero `cdn.tailwindcss.com`, `integrity` + `crossorigin` on every external script/modulepreload, zero external `<img>` hotlinks (and all local `<img>` files present on disk and precached in `sw.js`), no vulnerable `pdf.js 3.x` / missing `isEvalSupported: false`, no `no-cors` precaching in `sw.js`, `updateViaCache: 'none'`, version parity between `index.html` and `sw.js`, valid `manifest.json` icons ordered with PNGs before any SVG `sizes: "any"` (plus `192x192` maskable coverage and local favicon hint when `icons/icon.svg` exists), and `LICENSE` vs `README.md` parity.
 
 2. **Live End-to-End Browser Verification**:
    - Serve the repo locally over HTTP (`python3 -m http.server`) and inspect in a real browser (e.g., `browse` MCP):
